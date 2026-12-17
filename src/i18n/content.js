@@ -65,6 +65,43 @@ export const content = {
       { icon: 'owner', label: 'Direct de la proprietar' },
     ],
 
+    /** The drawn site plan under the trust strip. */
+    sitePlan: {
+      eyebrow: 'Amplasament',
+      title: 'Cum este așezată proprietatea',
+      body: 'Un singur lot, împrejmuit complet, cu intrarea din Str. Iuliu Maniu prin gang. Clădirea înconjoară curtea interioară: două apartamente la stradă, unul spre curte și trei în aripa laterală.',
+      stats: [
+        { value: '795', unit: 'mp', label: 'teren' },
+        { value: '363', unit: 'mp', label: 'construiți la sol' },
+        { value: '6', label: 'apartamente' },
+      ],
+      // Left and right as seen from the street, facing the building.
+      where: {
+        'ap-1': 'La stradă, în dreapta gangului',
+        'ap-2': 'La stradă, în stânga gangului',
+        'ap-3': 'Spre curte, în spatele apartamentului 2',
+        'ap-5': 'Aripa laterală, la capătul curții',
+        'ap-6': 'Aripa laterală, la mijloc',
+        'ap-7': 'Aripa laterală, lângă apartamentul 1',
+      },
+      roomOne: 'cameră',
+      roomMany: 'camere',
+      hint: 'Atingeți un apartament de pe plan pentru a-l vedea în detaliu.',
+      source: 'Desen simplificat după planul cadastral de amplasament și delimitare, scara 1:500.',
+      pdf: 'Vezi planul cadastral complet',
+      pdfMeta: 'PDF, 2.7 MB',
+      cellar: 'Plus pivnița, spațiu tehnic și de depozitare',
+      planTitle: 'Planul proprietății, cu cele șase apartamente',
+      labels: {
+        street: 'Str. Iuliu Maniu',
+        entrance: 'Intrare',
+        courtyard: 'Curte interioară',
+        green: 'Spațiu verde',
+        north: 'N',
+        scale: '10 m',
+      },
+    },
+
     opportunities: {
       titleLineOne: 'O proprietate.',
       titleLineTwo: 'Multiple oportunități.',
@@ -510,6 +547,43 @@ export const content = {
       { icon: 'place', label: 'Ultra-central Oradea' },
       { icon: 'owner', label: 'Direct from the owner' },
     ],
+
+    /** The drawn site plan under the trust strip. */
+    sitePlan: {
+      eyebrow: 'Site plan',
+      title: 'How the property is laid out',
+      body: 'A single plot, fenced all round, entered from Str. Iuliu Maniu through a covered passage. The building wraps the inner courtyard: two apartments on the street, one facing the courtyard and three in the side wing.',
+      stats: [
+        { value: '795', unit: 'sqm', label: 'plot' },
+        { value: '363', unit: 'sqm', label: 'built footprint' },
+        { value: '6', label: 'apartments' },
+      ],
+      // Left and right as seen from the street, facing the building.
+      where: {
+        'ap-1': 'On the street, right of the passage',
+        'ap-2': 'On the street, left of the passage',
+        'ap-3': 'Facing the courtyard, behind apartment 2',
+        'ap-5': 'Side wing, at the far end of the courtyard',
+        'ap-6': 'Side wing, in the middle',
+        'ap-7': 'Side wing, next to apartment 1',
+      },
+      roomOne: 'room',
+      roomMany: 'rooms',
+      hint: 'Tap an apartment on the plan to see it in detail.',
+      source: 'Simplified from the cadastral site and boundary plan, scale 1:500.',
+      pdf: 'View the full cadastral plan',
+      pdfMeta: 'PDF, 2.7 MB',
+      cellar: 'Plus the cellar, a technical and storage space',
+      planTitle: 'Plan of the property, showing the six apartments',
+      labels: {
+        street: 'Str. Iuliu Maniu',
+        entrance: 'Entrance',
+        courtyard: 'Inner courtyard',
+        green: 'Green space',
+        north: 'N',
+        scale: '10 m',
+      },
+    },
 
     opportunities: {
       titleLineOne: 'One property.',

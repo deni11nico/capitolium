@@ -21,6 +21,7 @@ import EnquiryForm from '../components/EnquiryForm.jsx'
 import Reveal from '../components/Reveal.jsx'
 import { REQUEST_ID } from '../components/useGoToRequest.js'
 import UnitCard from '../components/UnitCard.jsx'
+import SitePlanDrawing from '../components/SitePlanDrawing.jsx'
 import { Eyebrow, FeatureCard, Section, SectionHeading } from '../components/Section.jsx'
 import { icons, investmentIcons } from '../components/icons.js'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
@@ -157,12 +158,178 @@ export function TrustBar() {
   )
 }
 
+const sqm = (value) => value.toFixed(1)
+
+/** The full cadastral plan the drawing is traced from, served from public/. */
+const CADASTRAL_PLAN_URL = `${import.meta.env.BASE_URL}documente/plan-amplasament-maniu-65.pdf`
+
+/**
+ * Where everything is on the lot. Visitors kept misreading the layout from
+ * photographs alone, so the cadastral plan is redrawn here as a plain diagram
+ * and each apartment on it links to its page. The legend and the drawing share
+ * one highlight, so pointing at either shows the same unit in both.
+ */
+export function SitePlan() {
+  const { lang, t } = useLanguage()
+  const copy = t.sitePlan
+  const [active, setActive] = useState(null)
+
+  const apartments = units
+    .filter((unit) => unit.kind === 'apartment')
+    .map((unit) => {
+      const where = copy.where[unit.slug]
+      const specs = unit.specs
+      const detail = specs
+        ? `${specs.rooms} ${specs.rooms === 1 ? copy.roomOne : copy.roomMany} · ${sqm(specs.area)} ${t.unit.sqm}`
+        : ''
+      return {
+        ...unit,
+        where,
+        detail,
+        ariaLabel: [unit.name[lang], where, detail].filter(Boolean).join(', '),
+      }
+    })
+  const cellar = units.find((unit) => unit.kind === 'cellar')
+  const current = apartments.find((unit) => unit.slug === active)
+
+  return (
+    <Section id="amplasament" tightBottom>
+      <div className="grid gap-x-14 gap-y-12 lg:grid-cols-12">
+        <Reveal className="lg:col-span-5 lg:row-start-1">
+          <Eyebrow>{copy.eyebrow}</Eyebrow>
+          <h2 className="mt-5 font-display text-[2.25rem] leading-[1.12] sm:text-[2.75rem]">
+            {copy.title}
+          </h2>
+          <div className="mt-7 h-px w-16 bg-brass-400" />
+          <p className="mt-7 max-w-md text-[15px] leading-[1.75] text-ink/60">{copy.body}</p>
+
+          <dl className="mt-9 grid max-w-md grid-cols-3 gap-4">
+            {copy.stats.map((stat) => (
+              <div key={stat.label}>
+                <dt className="sr-only">{stat.label}</dt>
+                <dd>
+                  <span className="font-display text-[2rem] leading-none text-ink">{stat.value}</span>
+                  {stat.unit && <span className="ml-1 text-[13px] text-ink/50">{stat.unit}</span>}
+                  <span className="mt-2 block text-[11px] font-medium leading-snug tracking-[0.14em] uppercase text-ink/50">
+                    {stat.label}
+                  </span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Reveal>
+
+        <Reveal delay={120} className="lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1">
+          <figure className="rounded-3xl bg-stone-warm p-4 sm:p-8">
+            <div className="mx-auto w-full max-w-[540px]">
+              <SitePlanDrawing
+                units={apartments}
+                active={active}
+                onActivate={setActive}
+                t={copy.labels}
+                title={copy.planTitle}
+              />
+            </div>
+            <p
+              aria-live="polite"
+              className="mx-auto mt-5 min-h-[3rem] max-w-[540px] text-center text-[13px] leading-relaxed text-ink/60"
+            >
+              {current ? (
+                <>
+                  <span className="font-medium text-ink">{current.name[lang]}</span>
+                  {' · '}
+                  {current.where}
+                  <br />
+                  {current.detail}
+                </>
+              ) : (
+                copy.hint
+              )}
+            </p>
+            <figcaption className="mx-auto mt-3 flex max-w-[540px] items-start justify-center gap-2 text-center text-[11px] leading-relaxed text-ink/40">
+              <Info size={14} weight="light" className="mt-px shrink-0" />
+              {copy.source}
+            </figcaption>
+            {/* The drawing leaves detail out on purpose; this is for whoever
+                wants the surveyed original, measurements and all. */}
+            <div className="mt-5 flex justify-center">
+              <a
+                href={CADASTRAL_PLAN_URL}
+                target="_blank"
+                rel="noopener"
+                className="inline-flex items-center gap-3 rounded-sm border border-forest-700/25 bg-white px-6 py-3.5 text-[11px] font-medium tracking-[0.16em] uppercase text-forest-800 transition-colors duration-300 hover:border-forest-700 hover:bg-forest-700 hover:text-white"
+              >
+                <FileText size={17} weight="light" />
+                {copy.pdf}
+                <span className="whitespace-nowrap font-normal tracking-normal normal-case opacity-60">{copy.pdfMeta}</span>
+              </a>
+            </div>
+          </figure>
+        </Reveal>
+
+        <Reveal delay={200} className="lg:col-span-5 lg:row-start-2">
+          <ul className="max-w-md divide-y divide-ink/10 border-y border-ink/10">
+            {apartments.map((unit) => {
+              const on = active === unit.slug
+              return (
+                <li key={unit.slug}>
+                  <Link
+                    to={unit.href}
+                    onMouseEnter={() => setActive(unit.slug)}
+                    onMouseLeave={() => setActive(null)}
+                    onFocus={() => setActive(unit.slug)}
+                    onBlur={() => setActive(null)}
+                    className={`group flex items-center gap-4 px-2 py-3.5 transition-colors duration-300 ${
+                      on ? 'bg-stone-warm' : ''
+                    }`}
+                  >
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-display text-[19px] font-semibold lining-nums transition-colors duration-300 ${
+                        on ? 'bg-brass-400 text-forest-900' : 'bg-forest-200 text-forest-800'
+                      }`}
+                    >
+                      {unit.number}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[14px] font-medium text-ink">{unit.where}</span>
+                      <span className="block text-[12px] text-ink/50">
+                        {unit.name[lang]} · {unit.detail}
+                      </span>
+                    </span>
+                    <ArrowUpRight
+                      size={16}
+                      weight="light"
+                      className={`shrink-0 transition-colors duration-300 ${
+                        on ? 'text-forest-700' : 'text-ink/30'
+                      }`}
+                    />
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+          {cellar && (
+            <Link
+              to={cellar.href}
+              className="mt-4 inline-flex items-center gap-2 px-2 text-[12px] text-ink/50 transition-colors duration-300 hover:text-forest-700"
+            >
+              {copy.cellar}
+              <ArrowRight size={13} weight="light" />
+            </Link>
+          )}
+        </Reveal>
+      </div>
+    </Section>
+  )
+}
+
 /** The four uses the building is positioned for, each with a photograph. */
 export function Opportunities({ onOpenPhoto }) {
   const { t } = useLanguage()
 
   return (
-    <Section id="opportunities" tightBottom>
+    // tightTop: the site plan above is white too and ends tight.
+    <Section id="opportunities" tightTop tightBottom>
       <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
         <Reveal className="lg:col-span-4">
           <h2 className="font-display text-[2.25rem] leading-[1.12] sm:text-[2.75rem]">

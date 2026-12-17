@@ -10,6 +10,7 @@ import {
   Intro,
   Opportunities,
   RequestSection,
+  SitePlan,
   TrustBar,
   Units,
 } from '../sections/index.jsx'
@@ -38,6 +39,8 @@ export default function Home() {
     <>
       <Hero />
       <TrustBar />
+      {/* Where everything is, before what it could become. */}
+      <SitePlan />
       <Opportunities onOpenPhoto={setPhotoIndex} />
       {/* The terms that disqualify most enquiries, before the detail. */}
       <Faq />
